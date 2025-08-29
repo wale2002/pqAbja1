@@ -1,90 +1,470 @@
-import { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { BookOpen, Search, Filter, ArrowLeft } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
-import { supabase } from '@/lib/supabase'
-import { useToast } from '@/hooks/use-toast'
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// import { useState, useEffect } from "react";
+// import { Link, useParams } from "react-router-dom";
+// import { Button } from "@/components/ui/button";
+// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+// import { FileText, ArrowLeft, Folder } from "lucide-react";
+// import { useToast } from "@/hooks/use-toast";
+// import { useAuth } from "@/contexts/AuthContext";
+// import { documentApi } from "@/lib/api";
+// import DocumentPreview from "./DocumentPreview";
 
-interface Question {
-  id: string
-  question: string
-  options: string[] | null
-  correct_answer: string
-  year_level: number
-  subject: string
-  difficulty: 'easy' | 'medium' | 'hard'
-  created_at: string
+// interface MediaDocument {
+//   _id: string;
+//   file_name: string;
+//   file_url: string | null;
+//   subject: string;
+//   year_level: number;
+//   course_name: string; // Changed from difficulty
+//   created_at: string;
+//   mega_file_id: string;
+//   original_file_name?: string; // Optional, if backend supports it
+// }
+
+// interface Folder {
+//   subject: string;
+//   year_level: number;
+//   documents: MediaDocument[];
+// }
+
+// interface User {
+//   id: string;
+//   username: string;
+//   email: string;
+//   role: string;
+//   organization: string;
+//   createdAt: string;
+// }
+
+// export default function Questions() {
+//   const { yearLevel } = useParams<{ yearLevel?: string }>();
+//   const [folders, setFolders] = useState<Folder[]>([]);
+//   const [selectedDocument, setSelectedDocument] = useState<string | null>(null);
+//   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+//   const [loading, setLoading] = useState(false);
+//   const [expandedFolder, setExpandedFolder] = useState<string | null>(null);
+//   const { toast } = useToast();
+//   const { user } = useAuth();
+
+//   // Utility function to extract generic filename
+//   const getGenericFileName = (fileName: string): string => {
+//     // If original_file_name exists, use it
+//     if (fileName.includes("_")) {
+//       const parts = fileName.split("_");
+//       // Remove UUID (first part) and join the rest
+//       const genericName = parts.slice(1).join("_");
+//       // Optionally remove .pdf extension
+//       return genericName.replace(/\.pdf$/, "");
+//     }
+//     // Fallback to file_name without extension
+//     return fileName.replace(/\.pdf$/, "");
+//   };
+
+//   useEffect(() => {
+//     const fetchDocuments = async () => {
+//       const token = localStorage.getItem("token");
+//       if (!user || !token) {
+//         console.warn("No user or token found. User:", user, "Token:", token);
+//         toast({
+//           title: "Authentication Error",
+//           description: "Please log in to view documents.",
+//           variant: "destructive",
+//         });
+//         return;
+//       }
+
+//       setLoading(true);
+//       try {
+//         const response = await documentApi.getDocuments(yearLevel);
+//         console.log("Documents fetched:", response.documents);
+
+//         if (!response?.documents || !Array.isArray(response.documents)) {
+//           throw new Error(
+//             "Invalid response structure: documents array not found"
+//           );
+//         }
+
+//         const grouped = response.documents.reduce(
+//           (acc: Record<string, Folder>, doc: MediaDocument) => {
+//             const key = `${doc.subject}_${doc.year_level}`;
+//             if (!acc[key]) {
+//               acc[key] = {
+//                 subject: doc.subject,
+//                 year_level: doc.year_level,
+//                 documents: [],
+//               };
+//             }
+//             acc[key].documents.push({
+//               ...doc,
+//               // Use original_file_name if available, else parse file_name
+//               original_file_name:
+//                 doc.original_file_name || getGenericFileName(doc.file_name),
+//             });
+//             return acc;
+//           },
+//           {}
+//         );
+
+//         setFolders(Object.values(grouped));
+//       } catch (error: any) {
+//         console.error("Error fetching documents:", {
+//           message: error.message,
+//           status: error.status,
+//           response: error.response,
+//           stack: error.stack,
+//         });
+//         toast({
+//           title: "Error fetching documents",
+//           description:
+//             error.message ||
+//             "Failed to load documents. Please try again later.",
+//           variant: "destructive",
+//         });
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
+
+//     fetchDocuments();
+//   }, [user, yearLevel, toast]);
+
+//   const toggleFolder = (folderKey: string) => {
+//     setExpandedFolder(expandedFolder === folderKey ? null : folderKey);
+//   };
+
+//   const fetchDocument = async (
+//     mega_file_id: string,
+//     file_url: string | null,
+//     file_name: string
+//   ) => {
+//     try {
+//       console.log(
+//         `Fetching document with mega_file_id: ${mega_file_id}, file_url: ${file_url}, file_name: ${file_name}`
+//       );
+//       setLoading(true);
+//       const arrayBuffer = await documentApi.downloadDocument(mega_file_id);
+//       const uint8Array = new Uint8Array(arrayBuffer);
+//       const binaryString = Array.from(uint8Array)
+//         .map((byte) => String.fromCharCode(byte))
+//         .join("");
+//       const base64 = btoa(binaryString);
+//       const base64Url = `data:application/pdf;base64,${base64}`;
+//       setSelectedDocument(base64Url);
+//       // Use generic name for display
+//       setSelectedFileName(getGenericFileName(file_name));
+//     } catch (error: any) {
+//       console.error("Error fetching document:", {
+//         message: error.message,
+//         status: error.status,
+//         response: error.response,
+//         stack: error.stack,
+//       });
+//       toast({
+//         title: "Error loading document",
+//         description:
+//           error.message === "File not found on MEGA"
+//             ? "The selected file is not available on Mega.nz. Please try another file or contact support."
+//             : error.message || "Failed to load the document. Please try again.",
+//         variant: "destructive",
+//       });
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   const handleClosePreview = () => {
+//     setSelectedDocument(null);
+//     setSelectedFileName(null);
+//   };
+
+//   return (
+//     <div className="min-h-screen bg-background">
+//       <header className="border-b bg-card">
+//         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+//           <div className="flex items-center space-x-4">
+//             <Link to="/dashboard">
+//               <Button variant="ghost" size="sm">
+//                 <ArrowLeft className="h-4 w-4 mr-2" />
+//                 Back to Dashboard
+//               </Button>
+//             </Link>
+//             <div className="flex items-center space-x-2">
+//               <FileText className="h-6 w-6 text-primary" />
+//               <h1 className="text-xl font-bold">
+//                 {yearLevel ? `${yearLevel} Level Questions` : "Questions"}
+//               </h1>
+//             </div>
+//           </div>
+//         </div>
+//       </header>
+
+//       <main className="container mx-auto px-4 py-8">
+//         <Card className="h-[calc(100vh-8rem)]">
+//           <CardHeader>
+//             <CardTitle>Questions Folder</CardTitle>
+//           </CardHeader>
+//           <CardContent className="h-full">
+//             {loading ? (
+//               <div className="flex items-center justify-center h-full">
+//                 <p>Loading documents...</p>
+//               </div>
+//             ) : folders.length === 0 ? (
+//               <div className="flex items-center justify-center h-full">
+//                 <p>No documents uploaded yet.</p>
+//               </div>
+//             ) : (
+//               <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-4 h-full">
+//                 <div className="overflow-y-auto">
+//                   <h2 className="text-lg font-semibold mb-4">Folders</h2>
+//                   <ul className="space-y-2">
+//                     {folders.map((folder) => {
+//                       const folderKey = `${folder.subject}_${folder.year_level}`;
+//                       return (
+//                         <li key={folderKey}>
+//                           <Button
+//                             variant="outline"
+//                             className="w-full justify-start"
+//                             onClick={() => toggleFolder(folderKey)}
+//                           >
+//                             <Folder className="h-4 w-4 mr-2" />
+//                             {folder.subject} - Level {folder.year_level}
+//                           </Button>
+//                           {expandedFolder === folderKey && (
+//                             <ul className="ml-4 mt-2 space-y-2">
+//                               {folder.documents.map((doc) => (
+//                                 <li key={doc._id}>
+//                                   <Button
+//                                     variant="ghost"
+//                                     className="w-full justify-start"
+//                                     onClick={() =>
+//                                       fetchDocument(
+//                                         doc.mega_file_id,
+//                                         doc.file_url,
+//                                         doc.file_name
+//                                       )
+//                                     }
+//                                     disabled={!doc.mega_file_id}
+//                                   >
+//                                     <FileText className="h-4 w-4 mr-2" />
+//                                     {doc.course_name}
+//                                   </Button>
+//                                 </li>
+//                               ))}
+//                             </ul>
+//                           )}
+//                         </li>
+//                       );
+//                     })}
+//                   </ul>
+//                 </div>
+//                 <div className="h-full">
+//                   <h2 className="text-lg font-semibold mb-4">Preview</h2>
+//                   <DocumentPreview
+//                     document={selectedDocument}
+//                     fileName={selectedFileName}
+//                     onClose={handleClosePreview}
+//                     className="h-[calc(100%-2rem)]"
+//                   />
+//                 </div>
+//               </div>
+//             )}
+//           </CardContent>
+//         </Card>
+//       </main>
+//     </div>
+//   );
+// }
+
+import { useState, useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { FileText, ArrowLeft, Folder } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { documentApi } from "@/lib/api";
+import DocumentPreview from "./DocumentPreview";
+
+interface MediaDocument {
+  _id: string;
+  file_name: string;
+  file_url: string | null;
+  subject: string;
+  year_level: number;
+  course_name: string; // Changed from difficulty
+  created_at: string;
+  mega_file_id: string;
+  original_file_name?: string; // Optional, if backend supports it
+}
+
+interface Folder {
+  subject: string;
+  year_level: number;
+  documents: MediaDocument[];
+}
+
+interface User {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  organization: string;
+  createdAt: string;
 }
 
 export default function Questions() {
-  const { yearLevel } = useParams()
-  const [questions, setQuestions] = useState<Question[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchTerm, setSearchTerm] = useState('')
-  const [selectedSubject, setSelectedSubject] = useState<string>('all')
-  const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all')
-  const [subjects, setSubjects] = useState<string[]>([])
-  const { toast } = useToast()
+  const { yearLevel } = useParams<{ yearLevel?: string }>();
+  const [folders, setFolders] = useState<Folder[]>([]);
+  const [selectedDocument, setSelectedDocument] = useState<string | null>(null);
+  const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [expandedFolder, setExpandedFolder] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  // Utility function to extract generic filename
+  const getGenericFileName = (fileName: string): string => {
+    // If original_file_name exists, use it
+    if (fileName.includes("_")) {
+      const parts = fileName.split("_");
+      // Remove UUID (first part) and join the rest
+      const genericName = parts.slice(1).join("_");
+      // Optionally remove .pdf extension
+      return genericName.replace(/\.pdf$/, "");
+    }
+    // Fallback to file_name without extension
+    return fileName.replace(/\.pdf$/, "");
+  };
 
   useEffect(() => {
-    fetchQuestions()
-  }, [yearLevel])
+    const fetchDocuments = async () => {
+      const token = localStorage.getItem("token");
+      if (!user || !token) {
+        console.warn("No user or token found. User:", user, "Token:", token);
+        toast({
+          title: "Authentication Error",
+          description: "Please log in to view documents.",
+          variant: "destructive",
+        });
+        return;
+      }
 
-  const fetchQuestions = async () => {
+      setLoading(true);
+      try {
+        const response = await documentApi.getDocuments(yearLevel);
+        console.log("Documents fetched:", response.documents);
+
+        if (!response?.documents || !Array.isArray(response.documents)) {
+          throw new Error(
+            "Invalid response structure: documents array not found"
+          );
+        }
+
+        const grouped = response.documents.reduce(
+          (acc: Record<string, Folder>, doc: MediaDocument) => {
+            const key = `${doc.subject}_${doc.year_level}`;
+            if (!acc[key]) {
+              acc[key] = {
+                subject: doc.subject,
+                year_level: doc.year_level,
+                documents: [],
+              };
+            }
+            acc[key].documents.push({
+              ...doc,
+              // Use original_file_name if available, else parse file_name
+              original_file_name:
+                doc.original_file_name || getGenericFileName(doc.file_name),
+            });
+            return acc;
+          },
+          {}
+        );
+
+        setFolders(Object.values(grouped));
+      } catch (error: any) {
+        console.error("Error fetching documents:", {
+          message: error.message,
+          status: error.status,
+          response: error.response,
+          stack: error.stack,
+        });
+        toast({
+          title: "Error fetching documents",
+          description:
+            error.message ||
+            "Failed to load documents. Please try again later.",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDocuments();
+  }, [user, yearLevel, toast]);
+
+  const toggleFolder = (folderKey: string) => {
+    setExpandedFolder(expandedFolder === folderKey ? null : folderKey);
+  };
+
+  const fetchDocument = async (
+    mega_file_id: string,
+    file_url: string | null,
+    file_name: string
+  ) => {
     try {
-      let query = supabase.from('questions').select('*')
-      
-      if (yearLevel) {
-        query = query.eq('year_level', parseInt(yearLevel))
-      }
-      
-      const { data, error } = await query.order('created_at', { ascending: false })
-
-      if (error) {
-        throw error
-      }
-
-      setQuestions(data || [])
-      
-      // Extract unique subjects
-      const uniqueSubjects = [...new Set((data || []).map(q => q.subject))]
-      setSubjects(uniqueSubjects)
+      console.log(
+        `Fetching document with mega_file_id: ${mega_file_id}, file_url: ${file_url}, file_name: ${file_name}`
+      );
+      setLoading(true);
+      const arrayBuffer = await documentApi.downloadDocument(mega_file_id);
+      const uint8Array = new Uint8Array(arrayBuffer);
+      const binaryString = Array.from(uint8Array)
+        .map((byte) => String.fromCharCode(byte))
+        .join("");
+      const base64 = btoa(binaryString);
+      const base64Url = `data:application/pdf;base64,${base64}`;
+      setSelectedDocument(base64Url);
+      // Use generic name for display
+      setSelectedFileName(getGenericFileName(file_name));
     } catch (error: any) {
+      console.error("Error fetching document:", {
+        message: error.message,
+        status: error.status,
+        response: error.response,
+        stack: error.stack,
+      });
       toast({
-        title: "Error",
-        description: "Failed to fetch questions",
+        title: "Error loading document",
+        description:
+          error.message === "File not found on MEGA"
+            ? "The selected file is not available on Mega.nz. Please try another file or contact support."
+            : error.message || "Failed to load the document. Please try again.",
         variant: "destructive",
-      })
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  const filteredQuestions = questions.filter(question => {
-    const matchesSearch = question.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         question.subject.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesSubject = selectedSubject === 'all' || question.subject === selectedSubject
-    const matchesDifficulty = selectedDifficulty === 'all' || question.difficulty === selectedDifficulty
-    
-    return matchesSearch && matchesSubject && matchesDifficulty
-  })
+  const handleClosePreview = () => {
+    setSelectedDocument(null);
+    setSelectedFileName(null);
+  };
 
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy': return 'bg-green-100 text-green-800'
-      case 'medium': return 'bg-yellow-100 text-yellow-800'
-      case 'hard': return 'bg-red-100 text-red-800'
-      default: return 'bg-gray-100 text-gray-800'
-    }
-  }
+  const filteredFolders = folders.filter(
+    (folder) =>
+      folder.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      folder.documents.some((doc) =>
+        doc.course_name.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+  );
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
@@ -95,9 +475,9 @@ export default function Questions() {
               </Button>
             </Link>
             <div className="flex items-center space-x-2">
-              <BookOpen className="h-6 w-6 text-primary" />
+              <FileText className="h-6 w-6 text-primary" />
               <h1 className="text-xl font-bold">
-                {yearLevel ? `${yearLevel} Level Questions` : 'All Questions'}
+                {yearLevel ? `${yearLevel} Level Questions` : "Questions"}
               </h1>
             </div>
           </div>
@@ -105,130 +485,102 @@ export default function Questions() {
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        {/* Filters */}
-        <div className="mb-6 space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search questions or subjects..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
+        <Card className="h-[calc(100vh-8rem)]">
+          <CardHeader>
+            <CardTitle>Questions Folder</CardTitle>
+          </CardHeader>
+          <CardContent className="h-full">
+            {loading ? (
+              <div className="flex items-center justify-center h-full">
+                <p>Loading documents...</p>
               </div>
-            </div>
-            <div className="flex gap-2">
-              <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Subject" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Subjects</SelectItem>
-                  {subjects.map(subject => (
-                    <SelectItem key={subject} value={subject}>{subject}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
-                <SelectTrigger className="w-32">
-                  <SelectValue placeholder="Difficulty" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Levels</SelectItem>
-                  <SelectItem value="easy">Easy</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="hard">Hard</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          
-          {/* Results count */}
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              Showing {filteredQuestions.length} of {questions.length} questions
-            </p>
-            {yearLevel && (
-              <Badge variant="outline">{yearLevel} Level</Badge>
-            )}
-          </div>
-        </div>
-
-        {/* Questions List */}
-        {loading ? (
-          <div className="text-center py-8">
-            <p className="text-muted-foreground">Loading questions...</p>
-          </div>
-        ) : filteredQuestions.length === 0 ? (
-          <div className="text-center py-8">
-            <BookOpen className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No questions found</h3>
-            <p className="text-muted-foreground">
-              {questions.length === 0 
-                ? "No questions have been added yet. Upload some PDFs to get started!"
-                : "Try adjusting your search or filter criteria."
-              }
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredQuestions.map((question, index) => (
-              <Card key={question.id} className="hover:shadow-md transition-shadow">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="text-base font-medium mb-2">
-                        Question {index + 1}
-                      </CardTitle>
-                      <CardDescription className="text-foreground">
-                        {question.question}
-                      </CardDescription>
-                    </div>
-                    <div className="flex flex-col gap-2 ml-4">
-                      <Badge variant="outline">{question.subject}</Badge>
-                      <Badge className={getDifficultyColor(question.difficulty)}>
-                        {question.difficulty}
-                      </Badge>
-                      <Badge variant="secondary">{question.year_level} Level</Badge>
-                    </div>
+            ) : folders.length === 0 ? (
+              <div className="flex items-center justify-center h-full">
+                <p>No documents uploaded yet.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] gap-4 h-full">
+                <div className="overflow-y-auto">
+                  <div className="mb-4">
+                    <Input
+                      type="text"
+                      placeholder="Search by course or subject..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
                   </div>
-                </CardHeader>
-                {question.options && (
-                  <CardContent>
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium text-muted-foreground">Options:</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {question.options.map((option, optionIndex) => (
-                          <div
-                            key={optionIndex}
-                            className={`p-2 rounded border text-sm ${
-                              option === question.correct_answer
-                                ? 'bg-green-50 border-green-200 text-green-800'
-                                : 'bg-muted border-border'
-                            }`}
-                          >
-                            <span className="font-medium">
-                              {String.fromCharCode(65 + optionIndex)}.
-                            </span>{' '}
-                            {option}
-                            {option === question.correct_answer && (
-                              <span className="ml-2 text-xs font-medium text-green-600">
-                                ✓ Correct
-                              </span>
+                  <h2 className="text-lg font-semibold mb-4">
+                    {searchQuery ? "Search Results" : "Folders"}
+                  </h2>
+                  {filteredFolders.length === 0 && searchQuery ? (
+                    <p>No matching documents found.</p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {filteredFolders.map((folder) => {
+                        const folderKey = `${folder.subject}_${folder.year_level}`;
+                        const filteredDocs = folder.documents.filter((doc) =>
+                          doc.course_name
+                            .toLowerCase()
+                            .includes(searchQuery.toLowerCase())
+                        );
+                        if (filteredDocs.length === 0 && searchQuery)
+                          return null;
+                        return (
+                          <li key={folderKey}>
+                            <Button
+                              variant="outline"
+                              className="w-full justify-start"
+                              onClick={() => toggleFolder(folderKey)}
+                            >
+                              <Folder className="h-4 w-4 mr-2" />
+                              {folder.subject} - Level {folder.year_level}
+                            </Button>
+                            {expandedFolder === folderKey && (
+                              <ul className="ml-4 mt-2 space-y-2">
+                                {(searchQuery
+                                  ? filteredDocs
+                                  : folder.documents
+                                ).map((doc) => (
+                                  <li key={doc._id}>
+                                    <Button
+                                      variant="ghost"
+                                      className="w-full justify-start"
+                                      onClick={() =>
+                                        fetchDocument(
+                                          doc.mega_file_id,
+                                          doc.file_url,
+                                          doc.file_name
+                                        )
+                                      }
+                                      disabled={!doc.mega_file_id}
+                                    >
+                                      <FileText className="h-4 w-4 mr-2" />
+                                      {doc.course_name}
+                                    </Button>
+                                  </li>
+                                ))}
+                              </ul>
                             )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </CardContent>
-                )}
-              </Card>
-            ))}
-          </div>
-        )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+                <div className="h-full">
+                  <h2 className="text-lg font-semibold mb-4">Preview</h2>
+                  <DocumentPreview
+                    document={selectedDocument}
+                    fileName={selectedFileName}
+                    onClose={handleClosePreview}
+                    className="h-[calc(100%-2rem)]"
+                  />
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </main>
     </div>
-  )
+  );
 }
