@@ -1,4 +1,4 @@
-#root {
+/* #root {
   max-width: 1280px;
   margin: 0 auto;
   padding: 2rem;
@@ -39,4 +39,85 @@
 
 .read-the-docs {
   color: #888;
+} */
+
+/* Mobile-first base styles */
+#root {
+  width: 100%;
+  margin: 0 auto;
+  padding: 1rem; /* Reduced for mobile */
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.logo {
+  height: 4rem; /* Smaller for mobile */
+  padding: 0.5rem;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 1rem #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 1rem #61dafbaa);
+}
+
+/* Disable animations on mobile for performance */
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
+  .logo {
+    animation: none; /* Disable logo-spin */
+  }
+}
+
+.card {
+  padding: 1rem; /* Reduced for mobile */
+}
+
+.read-the-docs {
+  color: #888;
+}
+
+/* Desktop adjustments */
+@media (min-width: 768px) {
+  #root {
+    max-width: 1280px;
+    padding: 2rem;
+  }
+  .logo {
+    height: 6rem;
+    padding: 1.5rem;
+  }
+  .card {
+    padding: 2rem;
+  }
+}
+
+.container {
+  padding: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 1.5rem;
+  }
+}
+
+.shadow-document {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 480px) {
+  .shadow-document {
+    box-shadow: none;
+  }
+  .bg-gradient-card {
+    padding: 0.5rem;
+  }
 }
