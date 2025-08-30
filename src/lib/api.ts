@@ -1,7 +1,8 @@
 import axios, { AxiosRequestConfig } from "axios";
 
 const API_URL = "https://pastquestion-app-backend.onrender.com/api";
-
+// https://pastquestion-app-backend.onrender.com/api
+// http://localhost:5000/api
 const api = axios.create({
   baseURL: API_URL,
   headers: {
@@ -62,6 +63,7 @@ export const questionApi = {
   getUserAttempts: (userId: string) =>
     api.get(`/attempts/user/${userId}`).then((res) => res.data),
 };
+
 export const uploadApi = {
   uploadMedia: (formData: FormData) =>
     api
@@ -70,17 +72,19 @@ export const uploadApi = {
       })
       .then((res) => res.data),
 };
+
 export const userApi = {
   getUserCount: () => api.get("/users/total-users").then((res) => res.data),
 };
+
 export const documentApi = {
   getDocuments: (yearLevel?: string) => {
     const params = yearLevel ? { year_level: yearLevel } : {};
-    return api.get("/documents", { params }).then((res) => res.data);
+    return api.get("/upload/documents", { params }).then((res) => res.data); // Updated to match route
   },
-  downloadDocument: (mega_file_id: string) =>
+  downloadDocument: (cloudinary_public_id: string) =>
     api
-      .get(`/upload/download/${mega_file_id}`, {
+      .get(`/upload/download/${cloudinary_public_id}`, {
         responseType: "arraybuffer", // For binary PDF data
       })
       .then((res) => res.data),
