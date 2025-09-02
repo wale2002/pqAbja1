@@ -1,6 +1,6 @@
 import axios, { AxiosRequestConfig } from "axios";
 
-const API_URL = "https://pastquestion-app-backend.onrender.com/api";
+const API_URL = "https://pqabuja.onrender.com/api";
 // https://pastquestion-app-backend.onrender.com/api
 // http://localhost:5000/api
 const api = axios.create({
